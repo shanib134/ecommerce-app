@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Ecommerce</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+    }
+
+    /* AppBar */
+    .appbar {
+      background: #1976d2;
+      color: white;
+      padding: 15px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+    }
+
+    .menu-btn {
+      margin-right: 15px;
+      cursor: pointer;
+      font-size: 22px;
+    }
+
+    /* Drawer */
+    .drawer {
+      width: 250px;
+      height: 100%;
+      background: #fff;
+      position: fixed;
+      top: 0;
+      left: -260px;
+      transition: 0.3s ease;
+      box-shadow: 3px 0 10px rgba(0,0,0,0.2);
+    }
+
+    .drawer-header {
+      background: #1976d2;
+      color: white;
+      padding: 30px 20px;
+      font-size: 20px;
+    }
+
+    .drawer-item {
+      padding: 15px 20px;
+      cursor: pointer;
+      border-bottom: 1px solid #eee;
+    }
+
+    .drawer-item:hover {
+      background: #f1f1f1;
+    }
+
+    /* Product Card */
+    .card {
+      background: white;
+      margin: 12px;
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      display: flex;
+      padding: 10px;
+    }
+
+    .card img {
+      width: 80px;
+      height: 80px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    .card-info {
+      margin-left: 12px;
+      flex-grow: 1;
+    }
+
+    .btn-add {
+      padding: 8px 14px;
+      background: #1976d2;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 18px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid #ccc;
+      padding: 10px 0;
+    }
+
+    .nav-item {
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .active {
+      color: #1976d2;
+      font-weight: bold;
+    }
+
+    /* Page Container */
+    .page {
+      padding-bottom: 70px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Drawer -->
+  <div id="drawer" class="drawer">
+    <div class="drawer-header">Menu</div>
+    <div class="drawer-item" onclick="navigate(0)">Home</div>
+    <div class="drawer-item" onclick="navigate(1)">Cart</div>
+    <div class="drawer-item" onclick="navigate(2)">Profile</div>
+  </div>
+
+  <!-- AppBar -->
+  <div class="appbar">
+    <span class="menu-btn" onclick="toggleDrawer()">☰</span>
+    Simple Ecommerce
+  </div>
+
+  <!-- Pages -->
+  <div id="content" class="page"></div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="navigate(0)" id="nav-home">Home</div>
+    <div class="nav-item" onclick="navigate(1)" id="nav-cart">Cart</div>
+    <div class="nav-item" onclick="navigate(2)" id="nav-profile">Profile</div>
+  </div>
+
+  <script>
+    let index = 0;
+
+    const products = [
+      {
+        name: "Headphones",
+        price: 1200,
+        image:
+          "https://th.bing.com/th/id/OIP.E0HqFb3QUflcVW2tgRROUwHaHa?w=183&h=183&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
+      },
+      {
+        name: "Speaker",
+        price: 1500,
+        image:
+          "https://th.bing.com/th/id/OIP.eCs9cN4sXHeD7skeAAbJ3wHaHa?w=116&h=150&c=6&o=7&dpr=1.3&pid=1.7&rm=3",
+      },
+      {
+        name: "Laptop",
+        price: 55000,
+        image:
+          "https://th.bing.com/th/id/OIP.TmdVZty6FfKab0vUeFwvaAHaEm?w=276&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3",
+      },
+    ];
+
+    let cart = [];
+
+    function toggleDrawer() {
+      const d = document.getElementById("drawer");
+      d.style.left = d.style.left === "0px" ? "-260px" : "0px";
+    }
+
+    function navigate(page) {
+      index = page;
+      render();
+      toggleDrawer();
+    }
+
+    function addToCart(product) {
+      cart.push(product);
+      alert(product.name + " added to cart!");
+    }
+
+    function render() {
+      document.querySelectorAll(".nav-item").forEach(n =>
+        n.classList.remove("active")
+      );
+
+      document.getElementById(
+        index === 0 ? "nav-home" :
+        index === 1 ? "nav-cart" : "nav-profile"
+      ).classList.add("active");
+
+      let html = "";
+
+      if (index === 0) {
+        products.forEach(p => {
+          html += `
+            <div class="card">
+              <img src="${p.image}">
+              <div class="card-info">
+                <div><strong>${p.name}</strong></div>
+                <div>₹${p.price}</div>
+              </div>
+              <button class="btn-add" onclick='addToCart(${JSON.stringify(p)})'>Add</button>
+            </div>`;
+        });
+      } 
+      else if (index === 1) {
+        if (cart.length === 0) {
+          html = `<div class="empty">Cart is empty</div>`;
+        } else {
+          cart.forEach(c => {
+            html += `
+              <div class="card">
+                <img src="${c.image}">
+                <div class="card-info">
+                  <div><strong>${c.name}</strong></div>
+                  <div>₹${c.price}</div>
+                </div>
+              </div>`;
+          });
+        }
+      }
+      else {
+        html = `<div class="empty">Profile Page</div>`;
+      }
+
+      document.getElementById("content").innerHTML = html;
+    }
+
+    render();
+  </script>
+</body>
+</html>
